@@ -1,8 +1,35 @@
-# React + Vite
+# Data entry
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React demo for viewing, editing names and deleting records from the existing Alippo sample-data endpoint. Changes live only in browser memory and reset on reload; this app does not update the source or persist personal data.
 
-Currently, two official plugins are available:
+## Run and verify
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Use Node.js 22.12 or newer within the Node 22 release line and npm:
+
+```sh
+npm ci
+npm run dev -- --host 127.0.0.1
+npm run lint
+npx playwright install chromium
+npm test
+npm run build
+```
+
+The browser tests build and serve the production bundle. Test fixtures are synthetic, test-only records, not actual users. Tests cover failed/malformed responses, retry, edit validation and cancellation, keyboard focus, deletion and responsive bounds. No separate TypeScript check applies to this JavaScript project.
+
+## Behavior
+
+- Loading, error, retry and empty states; requests time out after 15 seconds.
+- Edit names with a labelled field, nonblank validation and Enter to save. Cancel/Escape discards changes and returns focus.
+- Delete requires confirmation; Cancel receives initial focus. After deletion, focus returns to the page heading.
+- Semantic table with local horizontal scrolling on narrow screens and visible focus indicators.
+
+## Release status
+
+The existing Netlify integration deploys PR previews. The December 4 preview loaded live records at 320px without page overflow; a separately mocked hosted edit also passed. Production remains unchanged and unmerged. Preview: https://deploy-preview-1--guileless-ganache-85d182.netlify.app/
+
+A static host needs `npm ci && npm run build` and publish directory `dist`. Use existing free infrastructure only; keep development/preview servers bound to localhost.
+
+The December 5, 2026 toolchain update uses Vite 7 and React plugin 5. A fresh dependency audit reports zero known vulnerabilities. Node requirements are declared in package.json; keep deployment builders on Node 22.12 or newer within Node 22.
+
+The live provider and browser CORS worked during preview verification; ongoing availability is outside this app’s control. Dataset provenance and publication rights still need verification before production release. Automated regression tests mock the provider. See [improvement log](docs/improvement-log.md).
