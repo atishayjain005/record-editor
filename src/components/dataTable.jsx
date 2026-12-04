@@ -1,13 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import {
-  Grid,
-  Box,
-  Container,
-  Button,
-  Heading,
-  Section,
-  Separator,
-} from "@radix-ui/themes";
+import { Button, Heading } from "@radix-ui/themes";
 import { DialogBox } from "./dialogBox";
 
 export default function DataTable() {
@@ -90,65 +82,33 @@ export default function DataTable() {
   };
 
   return (
-    <Section style={{ backgroundColor: "rgb(239, 239, 239)" }}>
-      <Container size="4">
-        <Box
-          style={{
-            backgroundColor: "rgb(244, 251, 255)",
-            padding: "3em",
-            borderRadius: "2em",
-            boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
-          }}
-        >
+    <main className="records-panel">
           <Heading as="h1">Data entry</Heading>
           <p>Changes are temporary and reset when you reload this page.</p>
           {status === "loading" && <p role="status">Loading records…</p>}
           {status === "error" && <div role="alert"><p>Could not load records. Please try again.</p><Button onClick={() => setRequest(value => value + 1)}>Retry</Button></div>}
           {status === "ready" && tData.length === 0 && <p role="status">No records to display.</p>}
-          <Grid className="table-header" columns="6" gap="3" width="auto">
-            <Heading color="indigo">S.no.</Heading>
-            <Heading color="indigo">Name</Heading>
-            <Heading color="indigo">City</Heading>
-            <Heading color="indigo">Age</Heading>
-            <Heading color="indigo">Pincode</Heading>
-            <Heading color="indigo">Actions</Heading>
-          </Grid>
-          <Separator my="3" size="4" />
-          {status === "ready" && tData &&
-            tData.map((userData, index) => {
-              const { name, city, age, pinCode } = userData;
-              return (
-                <Box key={index}>
-                  <Grid columns="6" gap="3" width="auto" align="center">
-                    <Box>{index + 1}</Box>
-                    <Box>{name || "---"}</Box>
-                    <Box>{city || "---"}</Box>
-                    <Box>{age || "---"}</Box>
-                    <Box>{pinCode || "---"}</Box>
-                    <Box>
-                      <Button
-                        color="indigo"
-                        size="3"
-                        variant="soft"
-                        onClick={() => handleEdit(index, name)}
-                        mr="3"
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        color="crimson"
-                        size="3"
-                        variant="soft"
-                        onClick={() => handleDelete(index)}
-                      >
-                        Delete
-                      </Button>
-                    </Box>
-                  </Grid>
-                  {index !== tData.length - 1 && <Separator my="3" size="4" />}
-                </Box>
-              );
-            })}
+          {status === "ready" && tData.length > 0 && (
+            <div className="table-scroll" role="region" aria-label="Records table" tabIndex={0}>
+              <table>
+                <caption>Records — {tData.length} total</caption>
+                <thead><tr>{["S.no.", "Name", "City", "Age", "Pincode", "Actions"].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+                <tbody>{tData.map(({ name, city, age, pinCode }, index) => (
+                  <tr key={index}>
+                    <td>{index + 1}</td>
+                    <th scope="row">{name ?? "—"}</th>
+                    <td>{city ?? "—"}</td>
+                    <td>{age ?? "—"}</td>
+                    <td>{pinCode ?? "—"}</td>
+                    <td><div className="row-actions">
+                      <Button color="indigo" variant="soft" aria-label={`Edit record ${index + 1}`} onClick={() => handleEdit(index, name)}>Edit</Button>
+                      <Button color="crimson" variant="soft" aria-label={`Delete record ${index + 1}`} onClick={() => handleDelete(index)}>Delete</Button>
+                    </div></td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+          )}
           <DialogBox
             isOpen={isEditModalOpen}
             onClose={closeDialogs}
@@ -168,8 +128,6 @@ export default function DataTable() {
             }?`}
             onDelete={confirmDelete}
           />
-        </Box>
-      </Container>
-    </Section>
+    </main>
   );
 }
