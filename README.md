@@ -26,8 +26,10 @@ The browser tests build and serve the production bundle. Test fixtures are synth
 
 ## Release status
 
-No hosting is configured in this repository, and no deployment was performed. A static host needs `npm ci && npm run build` and publish directory `dist`. Use existing free infrastructure only; keep development/preview servers bound to localhost.
+The existing Netlify integration deploys PR previews. The December 4 preview loaded live records at 320px without page overflow; a separately mocked hosted edit also passed. Production remains unchanged and unmerged. Preview: https://deploy-preview-1--guileless-ganache-85d182.netlify.app/
+
+A static host needs `npm ci && npm run build` and publish directory `dist`. Use existing free infrastructure only; keep development/preview servers bound to localhost.
 
 Compatible dependency updates reduced the audit from 16 findings (including one critical) to three findings (one high, two moderate) on December 4, 2026. The remaining Vite/esbuild toolchain findings require a separately validated upgrade. Do not use a forced audit fix without reviewing the major-version changes.
 
-Live provider availability, browser CORS behavior, dataset provenance and publication rights must be verified before a public release. Automated tests mock the provider and do not prove those conditions. See [improvement log](docs/improvement-log.md).
+The live provider and browser CORS worked during preview verification; ongoing availability is outside this app’s control. Dataset provenance and publication rights still need verification before production release. Automated regression tests mock the provider. See [improvement log](docs/improvement-log.md).

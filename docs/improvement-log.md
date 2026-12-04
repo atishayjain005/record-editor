@@ -16,4 +16,8 @@ All implemented ideas are safe changes to the existing browser-memory demo. No a
 
 Validation: ESLint, production build, nine Chromium tests, diff checks before implementation commits. Responsive checks at 320/768/1280px. Provider mocked. No type checker configured. Audit findings are a release limitation, not hidden by the passing functional suite.
 
-Checkout note: initial JobHunt clone stalled while reading files, so implementation was validated in /tmp/data-entry-daily-20261204. Original workspace files were preserved; branch will be fetched into the nested JobHunt checkout after push.
+Checkout note: initial JobHunt clone stalled while reading files, so implementation was validated in /tmp/data-entry-daily-20261204. Original workspace files were preserved; branch was fetched into the clean nested JobHunt checkout after push.
+
+## Hosted evidence after PR creation
+
+An existing Netlify integration became visible on PR #1 and deployed commit 47cfeb8 successfully. Preview: https://deploy-preview-1--guileless-ganache-85d182.netlify.app/. Browser verification: live records loaded, no page overflow at 320px, separately mocked edit saved via Enter. This supersedes the initial no-hosting discovery and live-provider uncertainty above. No production merge or deployment; dataset rights and three toolchain audit findings remain backlog blockers. Mobile table/dialog screenshots were inspected locally.
