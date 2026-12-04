@@ -6,7 +6,7 @@ test('failed requests recover through Retry', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Could not load');
   await page.route(endpoint, route => route.fulfill({ json: [] }));
   await page.getByRole('button', { name: 'Retry' }).click();
-  await expect(page.getByRole('status')).toHaveText('No records to display.');
+  await expect(page.getByText('No records to display.', { exact: true })).toBeVisible();
 });
 for (const json of [{}, [null], [{ name: {} }]]) {
   test(`rejects malformed data ${JSON.stringify(json)}`, async ({ page }) => {
@@ -50,3 +50,21 @@ for (const width of [320, 768, 1280]) {
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
   });
 }
+
+test('delete defaults to Cancel and restores focus after the last record', async ({ page }) => {
+  await page.route(endpoint, route => route.fulfill({ json: [{ name: 'Test record' }] }));
+  await page.goto('/');
+  const remove = page.getByRole('button', { name: 'Delete record 1' });
+  await remove.click();
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(remove).toBeFocused();
+  await expect(page.getByRole('rowheader', { name: 'Test record' })).toBeVisible();
+  await remove.click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Data entry' })).toBeFocused();
+  await expect(page.getByText('No records to display.')).toBeVisible();
+  await expect(page.getByText('Record 1 deleted for this session.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('rowheader', { name: 'Test record' })).toBeVisible();
+});

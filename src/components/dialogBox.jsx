@@ -1,4 +1,4 @@
-import { useState, useEffect, useId } from "react";
+import { useState, useEffect, useId, useRef } from "react";
 import PropTypes from "prop-types";
 import { Button, Flex, TextField } from "@radix-ui/themes";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -14,6 +14,7 @@ export const DialogBox = ({
   initialValue,
 }) => {
   const inputId = useId();
+  const cancelRef = useRef(null);
   const [editedValue, setEditedValue] = useState(initialValue || "");
 
   useEffect(() => {
@@ -45,6 +46,7 @@ export const DialogBox = ({
         }}
       />
       <Dialog.Content
+        onOpenAutoFocus={(event) => { if (onDelete) { event.preventDefault(); cancelRef.current?.focus(); } }}
         onCloseAutoFocus={(event) => { event.preventDefault(); restoreFocus?.(); }}
         className="dialog-content"
         style={{
@@ -80,7 +82,7 @@ export const DialogBox = ({
           </label>
         )}
         <Flex gap="3" mt="4" justify="end">
-          <Button type="button" variant="soft" color="gray" onClick={onClose}>
+          <Button ref={cancelRef} type="button" variant="soft" color="gray" onClick={onClose}>
             Cancel
           </Button>
           {onSave && <Button type="submit" disabled={!editedValue.trim()}>Save</Button>}

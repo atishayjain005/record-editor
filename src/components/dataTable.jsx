@@ -4,6 +4,8 @@ import { DialogBox } from "./dialogBox";
 
 export default function DataTable() {
   const triggerRef = useRef(null);
+  const headingRef = useRef(null);
+  const [announcement, setAnnouncement] = useState("");
   const closeDialogs = () => {
     setIsEditModalOpen(false);
     setIsDeleteModalOpen(false);
@@ -74,16 +76,18 @@ export default function DataTable() {
   };
 
   const confirmDelete = () => {
-    const updatedData = [...tData];
-    updatedData.splice(deleteIndex, 1);
-    setTData(updatedData);
+    if (deleteIndex === null) return;
+    setTData(rows => rows.filter((_, index) => index !== deleteIndex));
+    setAnnouncement(`Record ${deleteIndex + 1} deleted for this session.`);
+    triggerRef.current = headingRef.current;
     setIsDeleteModalOpen(false);
     setDeleteIndex(null);
   };
 
   return (
     <main className="records-panel">
-          <Heading as="h1">Data entry</Heading>
+          <Heading as="h1" ref={headingRef} tabIndex={-1}>Data entry</Heading>
+          <p role="status">{announcement}</p>
           <p>Changes are temporary and reset when you reload this page.</p>
           {status === "loading" && <p role="status">Loading records…</p>}
           {status === "error" && <div role="alert"><p>Could not load records. Please try again.</p><Button onClick={() => setRequest(value => value + 1)}>Retry</Button></div>}
