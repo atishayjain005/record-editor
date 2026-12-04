@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Grid,
   Box,
@@ -11,6 +11,12 @@ import {
 import { DialogBox } from "./dialogBox";
 
 export default function DataTable() {
+  const triggerRef = useRef(null);
+  const closeDialogs = () => {
+    setIsEditModalOpen(false);
+    setIsDeleteModalOpen(false);
+
+  };
   const [tData, setTData] = useState([]);
   const [editedIndex, setEditedIndex] = useState(null);
   const [editedName, setEditedName] = useState("");
@@ -56,20 +62,21 @@ export default function DataTable() {
   }, [request]);
 
   const handleEdit = (index, name) => {
+    triggerRef.current = document.activeElement;
     setEditedIndex(index);
-    setEditedName(name);
+    setEditedName(String(name ?? ""));
     setIsEditModalOpen(true);
   };
 
   const handleSaveEdit = (newValue) => {
-    const updatedData = [...tData];
-    updatedData[editedIndex].name = newValue;
-    setTData(updatedData);
+    if (editedIndex === null || !newValue.trim()) return;
+    setTData(rows => rows.map((row, index) => index === editedIndex ? { ...row, name: newValue.trim() } : row));
     setIsEditModalOpen(false);
     setEditedIndex(null);
   };
 
   const handleDelete = (index) => {
+    triggerRef.current = document.activeElement;
     setDeleteIndex(index);
     setIsDeleteModalOpen(true);
   };
@@ -144,7 +151,8 @@ export default function DataTable() {
             })}
           <DialogBox
             isOpen={isEditModalOpen}
-            onClose={() => setIsEditModalOpen(false)}
+            onClose={closeDialogs}
+            restoreFocus={() => triggerRef.current?.focus()}
             title="Edit Name"
             description="Make changes to the name."
             onSave={handleSaveEdit}
@@ -152,7 +160,8 @@ export default function DataTable() {
           />
           <DialogBox
             isOpen={isDeleteModalOpen}
-            onClose={() => setIsDeleteModalOpen(false)}
+            onClose={closeDialogs}
+            restoreFocus={() => triggerRef.current?.focus()}
             title="Delete Confirmation"
             description={`Are you sure you want to delete entry no. ${
               deleteIndex + 1

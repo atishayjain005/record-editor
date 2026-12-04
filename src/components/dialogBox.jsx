@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 import PropTypes from "prop-types";
 import { Button, Flex, TextField } from "@radix-ui/themes";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -6,30 +6,33 @@ import * as Dialog from "@radix-ui/react-dialog";
 export const DialogBox = ({
   isOpen,
   onClose,
+  restoreFocus,
   title,
   description,
   onSave,
   onDelete,
   initialValue,
 }) => {
-  const [editedValue, setEditedValue] = useState(initialValue);
+  const inputId = useId();
+  const [editedValue, setEditedValue] = useState(initialValue || "");
 
   useEffect(() => {
-    setEditedValue(initialValue);
-  }, [initialValue]);
+    setEditedValue(initialValue || "");
+  }, [initialValue, isOpen]);
 
   const handleChange = (e) => {
     setEditedValue(e.target.value);
   };
 
-  const handleSave = () => {
-    onSave(editedValue);
+  const handleSave = (event) => {
+    event.preventDefault();
+    if (!editedValue.trim()) return;
+    onSave(editedValue.trim());
     onClose();
   };
 
   return (
-    <Dialog.Root open={isOpen} onClose={onClose}>
-      <Dialog.Trigger as={Button} style={{ display: "none" }} />
+    <Dialog.Root open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
       <Dialog.Overlay
         className="dialog-overlay"
         style={{
@@ -42,12 +45,16 @@ export const DialogBox = ({
         }}
       />
       <Dialog.Content
+        onCloseAutoFocus={(event) => { event.preventDefault(); restoreFocus?.(); }}
         className="dialog-content"
         style={{
           backgroundColor: "white",
           padding: "20px",
           borderRadius: "8px",
-          width: "400px",
+          width: "min(400px, calc(100vw - 32px))",
+          boxSizing: "border-box",
+          maxHeight: "calc(100dvh - 32px)",
+          overflowY: "auto",
           position: "fixed",
           top: "50%",
           left: "50%",
@@ -58,21 +65,28 @@ export const DialogBox = ({
         <Dialog.Description size="2" mb="4">
           {description}
         </Dialog.Description>
+        <form onSubmit={handleSave}>
         {onSave && (
+          <label htmlFor={inputId}>Name
           <TextField.Input
+            id={inputId}
+            required
+            maxLength={100}
             value={editedValue}
             onChange={handleChange}
             placeholder={initialValue || "---"}
             style={{ width: "100%", marginBottom: "10px" }}
           />
+          </label>
         )}
         <Flex gap="3" mt="4" justify="end">
-          <Button variant="soft" color="gray" onClick={onClose}>
+          <Button type="button" variant="soft" color="gray" onClick={onClose}>
             Cancel
           </Button>
-          {onSave && <Button onClick={handleSave}>Save</Button>}
-          {onDelete && <Button onClick={onDelete}>Delete</Button>}
+          {onSave && <Button type="submit" disabled={!editedValue.trim()}>Save</Button>}
+          {onDelete && <Button type="button" onClick={onDelete}>Delete</Button>}
         </Flex>
+        </form>
       </Dialog.Content>
     </Dialog.Root>
   );
@@ -81,6 +95,7 @@ export const DialogBox = ({
 DialogBox.propTypes = {
   isOpen: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
+  restoreFocus: PropTypes.func,
   title: PropTypes.string.isRequired,
   description: PropTypes.string.isRequired,
   onSave: PropTypes.func,
