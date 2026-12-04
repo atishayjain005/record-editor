@@ -4,7 +4,7 @@ A React demo for viewing, editing names and deleting records from the existing A
 
 ## Run and verify
 
-Use Node.js 22 and npm:
+Use Node.js 22.12 or newer within the Node 22 release line and npm:
 
 ```sh
 npm ci
@@ -30,6 +30,6 @@ The existing Netlify integration deploys PR previews. The December 4 preview loa
 
 A static host needs `npm ci && npm run build` and publish directory `dist`. Use existing free infrastructure only; keep development/preview servers bound to localhost.
 
-Compatible dependency updates reduced the audit from 16 findings (including one critical) to three findings (one high, two moderate) on December 4, 2026. The remaining Vite/esbuild toolchain findings require a separately validated upgrade. Do not use a forced audit fix without reviewing the major-version changes.
+The December 5, 2026 toolchain update uses Vite 7 and React plugin 5. A fresh dependency audit reports zero known vulnerabilities. Node requirements are declared in package.json; keep deployment builders on Node 22.12 or newer within Node 22.
 
 The live provider and browser CORS worked during preview verification; ongoing availability is outside this app’s control. Dataset provenance and publication rights still need verification before production release. Automated regression tests mock the provider. See [improvement log](docs/improvement-log.md).

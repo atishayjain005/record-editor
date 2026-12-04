@@ -21,3 +21,15 @@ Checkout note: initial JobHunt clone stalled while reading files, so implementat
 ## Hosted evidence after PR creation
 
 An existing Netlify integration became visible on PR #1 and deployed commit 47cfeb8 successfully. Preview: https://deploy-preview-1--guileless-ganache-85d182.netlify.app/. Browser verification: live records loaded, no page overflow at 320px, separately mocked edit saved via Enter. This supersedes the initial no-hosting discovery and live-provider uncertainty above. No production merge or deployment; dataset rights and three toolchain audit findings remain backlog blockers. Mobile table/dialog screenshots were inspected locally.
+
+## 2026-12-05 IST — patched build tooling
+
+Repository renamed to atishayjain005/record-editor; existing Project #26 and PR #1 reused.
+
+| Problem | Proposal / reason | Expected impact | Complexity | Risk | Recommendation / status | Deployment |
+| --- | --- | --- | --- | --- | --- | --- |
+| Three Vite/esbuild audit findings remain | Upgrade to Vite 7 and React plugin 5; declare Node 22.12+ requirement | Remove known toolchain vulnerabilities | Medium | Build compatibility; verify production browser suite | Implement and review | Existing Netlify preview rebuild; no production merge |
+
+No product architecture or data changes; no approval request or auto-approval. Dataset publication rights remain a release blocker.
+
+Migration review: Vite 6/7 migration guides checked; this app uses no SSR, Sass or custom plugin APIs. Previous browser compilation targets explicitly retained. Validation: fresh npm ci, ESLint, production build, nine Chromium flow/responsive checks and npm audit (zero findings). Older browser binaries were not tested.
