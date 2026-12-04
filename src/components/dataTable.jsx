@@ -18,20 +18,42 @@ export default function DataTable() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleteIndex, setDeleteIndex] = useState(null);
 
-  const fetchData = async () => {
-    try {
-      const data = await fetch(
-        "https://assets.alippo.com/catalog/static/data.json"
-      );
-      const resp = await data.json();
-      setTData(resp);
-    } catch (error) {
-      console.error("Error fetching data: ", error);
-    }
-  };
+  const [request, setRequest] = useState(0);
+  const [status, setStatus] = useState("loading");
   useEffect(() => {
-    fetchData();
-  }, []);
+    const controller = new AbortController();
+    let active = true;
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    setStatus("loading");
+    async function load() {
+      try {
+        const response = await fetch("https://assets.alippo.com/catalog/static/data.json", {
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("Request failed");
+        const rows = await response.json();
+        if (!Array.isArray(rows) || !rows.every(row =>
+          row && typeof row === "object" && !Array.isArray(row) &&
+          ["name", "city", "age", "pinCode"].every(key =>
+            row[key] == null || ["string", "number"].includes(typeof row[key]))
+        )) throw new Error("Invalid records");
+        if (active) {
+          setTData(rows);
+          setStatus("ready");
+        }
+      } catch {
+        if (active) setStatus("error");
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+    load();
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [request]);
 
   const handleEdit = (index, name) => {
     setEditedIndex(index);
@@ -71,6 +93,11 @@ export default function DataTable() {
             boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
           }}
         >
+          <Heading as="h1">Data entry</Heading>
+          <p>Changes are temporary and reset when you reload this page.</p>
+          {status === "loading" && <p role="status">Loading records…</p>}
+          {status === "error" && <div role="alert"><p>Could not load records. Please try again.</p><Button onClick={() => setRequest(value => value + 1)}>Retry</Button></div>}
+          {status === "ready" && tData.length === 0 && <p role="status">No records to display.</p>}
           <Grid className="table-header" columns="6" gap="3" width="auto">
             <Heading color="indigo">S.no.</Heading>
             <Heading color="indigo">Name</Heading>
@@ -80,7 +107,7 @@ export default function DataTable() {
             <Heading color="indigo">Actions</Heading>
           </Grid>
           <Separator my="3" size="4" />
-          {tData &&
+          {status === "ready" && tData &&
             tData.map((userData, index) => {
               const { name, city, age, pinCode } = userData;
               return (
